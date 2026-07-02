@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart LTR Visa Assistant</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    
+    <!-- Tailwind CSS (For structural layout & responsiveness) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Configuring Tailwind to match the requested Color Palette & Typography
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0B5ED7',
+                        secondary: '#EAF3FF',
+                        success: '#28A745',
+                        warning: '#FFC107',
+                        danger: '#DC3545',
+                        background: '#F5F7FA'
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- ========================================== -->
+    <!--                  CSS SECTION               -->
+    <!-- ========================================== -->
+    <style>
+        body {
+            background-color: #F5F7FA;
+            color: #333;
+        }
+
+        /* Smooth UI Transitions */
+        .page-transition {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Card Hover Effects */
+        .hover-card {
+            transition: all 0.3s ease;
+        }
+        .hover-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Sidebar active link styling */
+        .nav-item.active {
+            background-color: #EAF3FF;
+            color: #0B5ED7;
+            border-right: 4px solid #0B5ED7;
+        }
+
+        /* Progress Bar Animation */
+        .progress-bar-fill {
+            transition: width 1s ease-out;
+        }
+
+        /* Custom Scrollbar for Chat */
+        .chat-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-container::-webkit-scrollbar-thumb {
+            background-color: #CBD5E1;
+            border-radius: 4px;
+        }
+
+        /* Mobile Sidebar Overlay */
+        #mobile-overlay {
+            display: none;
+            background: rgba(0,0,0,0.5);
+        }
+        #mobile-overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden text-sm md:text-base">
+
+    <!-- ========================================== -->
+    <!--                 HTML SECTION               -->
+    <!-- ========================================== -->
+
+    <!-- Mobile Overlay -->
+    <div id="mobile-overlay" class="fixed inset-0 z-20" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="bg-white w-64 h-full flex flex-col shadow-lg fixed md:relative z-30 transition-transform transform -translate-x-full md:translate-x-0">
+        <div class="p-6 flex items-center justify-between border-b border-gray-100">
+            <h1 class="text-xl font-bold text-primary flex items-center gap-2">
+                <span class="material-icons">flight_takeoff</span>
+                LTR Visa
+            </h1>
+            <button class="md:hidden text-gray-500" onclick="toggleSidebar()">
+                <span class="material-icons">close</span>
+            </button>
+        </div>
+        
+        <nav class="flex-1 mt-6">
+            <ul class="space-y-2">
+                <li>
+                    <a href="#" onclick="navigate('dashboard', this)" class="nav-item active flex items-center gap-4 py-3 px-6 text-gray-600 hover:bg-secondary hover:text-primary transition-colors">
+                        <span class="material-icons-outlined">dashboard</span> Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="navigate('eligibility', this)" class="nav-item flex items-center gap-4 py-3 px-6 text-gray-600 hover:bg-secondary hover:text-primary transition-colors">
+                        <span class="material-icons-outlined">fact_check</span> Eligibility Checker
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="navigate('documents', this)" class="nav-item flex items-center gap-4 py-3 px-6 text-gray-600 hover:bg-secondary hover:text-primary transition-colors">
+                        <span class="material-icons-outlined">folder</span> Documents
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="navigate('tracker', this)" class="nav-item flex items-center gap-4 py-3 px-6 text-gray-600 hover:bg-secondary hover:text-primary transition-colors">
+                        <span class="material-icons-outlined">timeline</span> Tracker
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="navigate('faq', this)" class="nav-item flex items-center gap-4 py-3 px-6 text-gray-600 hover:bg-secondary hover:text-primary transition-colors">
+                        <span class="material-icons-outlined">smart_toy</span> FAQ Assistant
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="navigate('notifications', this)" class="nav-item flex items-center gap-4 py-3 px-6 text-gray-600 hover:bg-secondary hover:text-primary transition-colors">
+                        <span class="material-icons-outlined">notifications</span> Notifications
+                        <span class="ml-auto bg-danger text-white text-xs font-bold px-2 py-1 rounded-full">3</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-full bg-background relative overflow-y-auto">
+        
+        <!-- Top Header -->
+        <header class="bg-white shadow-sm px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+            <div class="flex items-center gap-4">
+                <button class="md:hidden text-gray-600 mt-1" onclick="toggleSidebar()">
+                    <span class="material-icons">menu</span>
+                </button>
+                <h2 id="page-title" class="text-xl font-semibold text-gray-800">Dashboard</h2>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="hidden md:block text-right">
+                    <p id="header-name" class="font-semibold text-gray-800 leading-tight">Loading...</p>
+                    <p id="header-visa" class="text-xs text-primary font-medium">Loading...</p>
+                </div>
+                <div class="relative cursor-pointer" onclick="navigate('notifications', document.querySelector('nav a:last-child'))">
+                    <span class="material-icons-outlined text-gray-500 text-2xl">notifications</span>
+                    <span class="absolute top-0 right-0 h-3 w-3 bg-danger rounded-full border-2 border-white"></span>
+                </div>
+                <div class="h-10 w-10 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg shadow-md">
+                    JD
+                </div>
+            </div>
+        </header>
+
+        <!-- Pages Container -->
+        <div id="pages-container" class="p-6 max-w-6xl mx-auto w-full">
+            
+            <!-- 1. Dashboard Page -->
+            <div id="dashboard" class="page-view page-transition">
+                <!-- Top Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <!-- Applicant Card -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm hover-card border border-gray-100">
+                        <h3 class="text-gray-500 font-medium mb-4 flex items-center gap-2">
+                            <span class="material-icons-outlined text-primary text-lg">person</span> Applicant Info
+                        </h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between border-b pb-2">
+                                <span class="text-gray-500">Applicant ID</span>
+                                <span id="dash-id" class="font-semibold text-gray-800">--</span>
+                            </div>
+                            <div class="flex justify-between border-b pb-2">
+                                <span class="text-gray-500">Full Name</span>
+                                <span id="dash-name" class="font-semibold text-gray-800">--</span>
+                            </div>
+                            <div class="flex justify-between border-b pb-2">
+                                <span class="text-gray-500">Nationality</span>
+                                <span id="dash-nat" class="font-semibold text-gray-800">--</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Passport Number</span>
+                                <span id="dash-pass" class="font-semibold text-gray-800">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visa Progress Card -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm hover-card border border-gray-100">
+                        <h3 class="text-gray-500 font-medium mb-4 flex items-center gap-2">
+                            <span class="material-icons-outlined text-primary text-lg">work_history</span> Application Status
+                        </h3>
+                        <div class="mb-2">
+                            <span class="text-xs text-gray-500 uppercase tracking-wider">Visa Category</span>
+                            <p id="dash-visa-type" class="font-semibold text-primary mt-1">--</p>
+                        </div>
+                        <div class="mb-4">
+                            <span class="text-xs text-gray-500 uppercase tracking-wider">Current Status</span>
+                            <div class="inline-flex items-center gap-1 bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-xs font-semibold mt-1">
+                                <span class="material-icons text-[14px]">hourglass_top</span>
+                                <span id="dash-status">--</span>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="font-medium text-gray-700">Overall Progress</span>
+                                <span id="dash-progress-text" class="font-bold text-primary">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                <div id="dash-progress-bar" class="bg-primary h-2.5 rounded-full progress-bar-fill" style="width: 0%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2 text-right">Expected Completion: <span id="dash-date" class="font-semibold">--</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Sections -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Mini Tracker -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="font-semibold text-gray-800">Recent Progress</h3>
+                            <button onclick="navigate('tracker', document.querySelectorAll('.nav-item')[3])" class="text-primary text-sm hover:underline">View Full Tracker</button>
+                        </div>
+                        <div class="relative ml-3 border-l-2 border-primary border-opacity-30 pb-4">
+                            <!-- Injected via JS -->
+                            <div id="dash-timeline-container" class="space-y-6"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Mini Notifications -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="font-semibold text-gray-800">Alerts</h3>
+                            <button onclick="navigate('notifications', document.querySelectorAll('.nav-item')[5])" class="text-primary text-sm hover:underline">See All</button>
+                        </div>
+                        <div id="dash-notifications-container" class="space-y-4">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Eligibility Checker Page -->
+            <div id="eligibility" class="page-view hidden page-transition max-w-2xl mx-auto">
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+                    <div class="text-center mb-8">
+                        <div class="bg-secondary text-primary w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="material-icons text-3xl">fact_check</span>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-800">Visa Eligibility Checker</h2>
+                        <p class="text-gray-500 mt-2">Answer a few questions to find the most suitable Long-Term Resident Visa category for you.</p>
+                    </div>
+
+                    <form id="eligibility-form" class="space-y-5" onsubmit="checkEligibility(event)">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Current Employment Status</label>
+                            <select class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary" required>
+                                <option value="">Select status</option>
+                                <option value="employed">Employed (Remote/Corporate)</option>
+                                <option value="business">Business Owner / Investor</option>
+                                <option value="retired">Retired / Pensioner</option>
+                                <option value="freelance">Highly Skilled Professional</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Annual Income (USD)</label>
+                            <input type="number" placeholder="e.g. 85000" class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary" required>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Work Experience (Years)</label>
+                                <input type="number" placeholder="e.g. 5" class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                                <input type="number" placeholder="e.g. 35" class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-primary hover:bg-blue-700 text-white font-medium py-3 rounded-lg transition-colors mt-4">
+                            Check Eligibility
+                        </button>
+                    </form>
+
+                    <!-- Result Box (Hidden initially) -->
+                    <div id="eligibility-result" class="hidden mt-8 p-6 bg-green-50 border border-green-200 rounded-xl text-center">
+                        <span class="material-icons text-success text-4xl mb-2">verified</span>
+                        <h3 class="text-lg font-bold text-gray-800">Recommended Visa</h3>
+                        <p id="recommended-visa" class="text-xl text-primary font-bold mt-2">Work-from-Thailand Professional</p>
+                        <p class="text-sm text-gray-600 mt-3">Based on your answers, this category fits your profile best. You can proceed to check document requirements.</p>
+                        <button onclick="navigate('documents', document.querySelectorAll('.nav-item')[2])" class="mt-4 text-primary font-medium hover:underline">View Required Documents</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Document Checklist Page -->
+            <div id="documents" class="page-view hidden page-transition">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Document Completion</h3>
+                    <div class="flex items-center gap-4">
+                        <div class="w-full bg-gray-200 rounded-full h-3">
+                            <div id="doc-progress-bar" class="bg-success h-3 rounded-full progress-bar-fill" style="width: 0%"></div>
+                        </div>
+                        <span id="doc-progress-text" class="font-bold text-gray-700 w-12 text-right">0%</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                        <h3 class="font-semibold text-gray-800">Required Documents</h3>
+                        <button class="bg-primary text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 transition"><span class="material-icons text-sm align-middle mr-1">upload</span> Upload All</button>
+                    </div>
+                    <ul id="document-list" class="divide-y divide-gray-100">
+                        <!-- Injected via JS -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 4. Application Tracker Page -->
+            <div id="tracker" class="page-view hidden page-transition max-w-3xl mx-auto">
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+                    <div class="text-center mb-10">
+                        <h2 class="text-2xl font-bold text-gray-800">Application Timeline</h2>
+                        <p class="text-gray-500 mt-2">Track the status of your LTR Visa application</p>
+                        <div class="mt-4 inline-flex items-center gap-2 bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-2 rounded-lg font-medium">
+                            <span class="material-icons text-warning">info</span>
+                            Current Status: <span id="tracker-current-status">Under Review</span>
+                        </div>
+                    </div>
+
+                    <div class="relative ml-4 md:ml-12 border-l-4 border-gray-200 pb-8" id="full-timeline-container">
+                        <!-- Injected via JS -->
+                    </div>
+                    
+                    <div class="mt-8 bg-secondary p-4 rounded-lg flex items-start gap-4">
+                        <span class="material-icons text-primary mt-1">event</span>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Estimated Completion</h4>
+                            <p id="tracker-date" class="text-gray-600">July 10, 2026</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. FAQ AI Assistant Page -->
+            <div id="faq" class="page-view hidden page-transition max-w-4xl mx-auto flex flex-col h-[75vh]">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col h-full overflow-hidden">
+                    <!-- Chat Header -->
+                    <div class="bg-primary p-4 text-white flex items-center gap-3">
+                        <div class="bg-white bg-opacity-20 p-2 rounded-full">
+                            <span class="material-icons">smart_toy</span>
+                        </div>
+                        <div>
+                            <h3 class="font-bold">Visa Assistant AI</h3>
+                            <p class="text-xs text-blue-100">Online | Ready to help</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Messages Area -->
+                    <div id="chat-box" class="flex-1 p-6 overflow-y-auto bg-gray-50 chat-container space-y-4">
+                        <!-- Initial AI Message -->
+                        <div class="flex items-start gap-3 w-5/6">
+                            <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white flex-shrink-0">
+                                <span class="material-icons text-sm">smart_toy</span>
+                            </div>
+                            <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm text-gray-700 border border-gray-100">
+                                Hello! I am your Smart LTR Visa Assistant. How can I help you with your application today?
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Suggested Questions (Chips) -->
+                    <div class="p-4 bg-white border-t border-gray-100 flex gap-2 overflow-x-auto whitespace-nowrap chat-container">
+                        <button onclick="sendQuestion('Which LTR Visa should I apply for?')" class="bg-secondary text-primary border border-blue-200 px-4 py-2 rounded-full text-sm hover:bg-primary hover:text-white transition-colors">
+                            Which Visa should I apply for?
+                        </button>
+                        <button onclick="sendQuestion('What documents are required?')" class="bg-secondary text-primary border border-blue-200 px-4 py-2 rounded-full text-sm hover:bg-primary hover:text-white transition-colors">
+                            What documents are required?
+                        </button>
+                        <button onclick="sendQuestion('How long does approval take?')" class="bg-secondary text-primary border border-blue-200 px-4 py-2 rounded-full text-sm hover:bg-primary hover:text-white transition-colors">
+                            How long does approval take?
+                        </button>
+                        <button onclick="sendQuestion('Can my family apply?')" class="bg-secondary text-primary border border-blue-200 px-4 py-2 rounded-full text-sm hover:bg-primary hover:text-white transition-colors">
+                            Can my family apply?
+                        </button>
+                    </div>
+
+                    <!-- Input Area -->
+                    <div class="p-4 bg-white border-t border-gray-100 flex gap-2">
+                        <input type="text" placeholder="Type your question... (Select a suggestion above)" class="flex-1 border border-gray-300 rounded-lg px-4 py-2 outline-none focus:border-primary disabled:bg-gray-100" disabled>
+                        <button class="bg-primary text-white p-3 rounded-lg flex items-center justify-center disabled:opacity-50" disabled>
+                            <span class="material-icons">send</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. Notification Center Page -->
+            <div id="notifications" class="page-view hidden page-transition max-w-3xl mx-auto">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-gray-800">Notification Center</h2>
+                        <button class="text-sm text-gray-500 hover:text-primary">Mark all as read</button>
+                    </div>
+                    
+                    <div id="full-notifications-container" class="space-y-4">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!--             JAVASCRIPT SECTION             -->
+    <!-- ========================================== -->
+    <script>
+        /**
+         * MOCK DATA
+         * This data simulates what would normally come from a backend database/API.
+         */
+        const mockData = {
+            applicant: {
+                id: "APP001",
+                name: "John Doe",
+                nationality: "USA",
+                passport: "P12345678"
+            },
+            visa: {
+                type: "Work-from-Thailand Professional",
+                status: "Under Review",
+                progress: 65,
+                expectedDate: "2026-07-10"
+            },
+            documents: [
+                { name: "Passport", status: "Complete" },
+                { name: "Employment Contract", status: "Pending" },
+                { name: "Financial Statement", status: "Missing" },
+                { name: "Health Insurance", status: "Complete" },
+                { name: "CV / Resume", status: "Complete" }
+            ],
+            timeline: [
+                "Application Submitted",
+                "Qualification Review",
+                "Document Verification",
+                "Final Approval",
+                "Visa Issued"
+            ],
+            notifications: [
+                { date: "2026-06-25", title: "Appointment Confirmed", type: "success" },
+                { date: "2026-06-20", title: "Application Under Review", type: "info" },
+                { date: "2026-06-18", title: "Financial Statement Missing", type: "danger" },
+                { date: "2026-06-15", title: "Application Submitted Successfully", type: "success" }
+            ]
+        };
+
+        // Current Step Logic (assuming progress 65% puts us at step 3: Document Verification)
+        const currentTimelineStepIndex = 2; 
+
+        /**
+         * INITIALIZATION
+         * Run when the page loads to populate the UI with mock data
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            populateHeader();
+            populateDashboard();
+            populateDocuments();
+            populateTracker();
+            populateNotifications();
+        });
+
+        /**
+         * NAVIGATION CONTROLLER
+         * Handles switching between pages in the single-page application prototype
+         */
+        function navigate(pageId, navElement) {
+            // Hide all pages
+            document.querySelectorAll('.page-view').forEach(page => {
+                page.classList.add('hidden');
+            });
+            
+            // Show target page
+            document.getElementById(pageId).classList.remove('hidden');
+
+            // Update Header Title
+            const titles = {
+                'dashboard': 'Dashboard',
+                'eligibility': 'Eligibility Checker',
+                'documents': 'Document Checklist',
+                'tracker': 'Application Tracker',
+                'faq': 'FAQ Assistant',
+                'notifications': 'Notification Center'
+            };
+            document.getElementById('page-title').innerText = titles[pageId];
+
+            // Update Sidebar Active State
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.classList.remove('active', 'bg-secondary', 'text-primary', 'border-r-4', 'border-primary');
+                nav.classList.add('text-gray-600');
+            });
+            
+            if(navElement) {
+                navElement.classList.add('active', 'bg-secondary', 'text-primary', 'border-r-4', 'border-primary');
+                navElement.classList.remove('text-gray-600');
+            }
+
+            // Close mobile sidebar if open
+            if(window.innerWidth < 768) {
+                toggleSidebar();
+            }
+        }
+
+        // Mobile Sidebar Toggle
+        let sidebarOpen = false;
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            sidebarOpen = !sidebarOpen;
+            
+            if (sidebarOpen) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.add('active');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.remove('active');
+            }
+        }
+
+        /**
+         * POPULATE FUNCTIONS
+         * Inject mock data into HTML elements dynamically
+         */
+
+        function populateHeader() {
+            document.getElementById('header-name').innerText = mockData.applicant.name;
+            document.getElementById('header-visa').innerText = mockData.visa.type;
+        }
+
+        function populateDashboard() {
+            // Applicant Info
+            document.getElementById('dash-id').innerText = mockData.applicant.id;
+            document.getElementById('dash-name').innerText = mockData.applicant.name;
+            document.getElementById('dash-nat').innerText = mockData.applicant.nationality;
+            document.getElementById('dash-pass').innerText = mockData.applicant.passport;
+
+            // Visa Status
+            document.getElementById('dash-visa-type').innerText = mockData.visa.type;
+            document.getElementById('dash-status').innerText = mockData.visa.status;
+            document.getElementById('dash-date').innerText = mockData.visa.expectedDate;
+            
+            // Progress Bar (Timeout for animation effect)
+            setTimeout(() => {
+                document.getElementById('dash-progress-bar').style.width = mockData.visa.progress + '%';
+                document.getElementById('dash-progress-text').innerText = mockData.visa.progress + '%';
+            }, 300);
+
+            // Mini Timeline
+            const dashTimeline = document.getElementById('dash-timeline-container');
+            let timelineHTML = '';
+            mockData.timeline.forEach((step, index) => {
+                if(index <= currentTimelineStepIndex + 1) { // Show up to next step
+                    let statusClass = index < currentTimelineStepIndex ? 'bg-success' : (index === currentTimelineStepIndex ? 'bg-warning animate-pulse' : 'bg-gray-300');
+                    let icon = index < currentTimelineStepIndex ? 'check' : (index === currentTimelineStepIndex ? 'more_horiz' : 'schedule');
+                    
+                    timelineHTML += `
+                        <div class="relative pl-8">
+                            <div class="absolute -left-[22px] top-0 h-6 w-6 rounded-full border-4 border-white ${statusClass} flex items-center justify-center text-white shadow-sm">
+                                <span class="material-icons" style="font-size: 12px;">${icon}</span>
+                            </div>
+                            <p class="text-sm ${index <= currentTimelineStepIndex ? 'font-semibold text-gray-800' : 'text-gray-500'}">${step}</p>
+                        </div>
+                    `;
+                }
+            });
+            dashTimeline.innerHTML = timelineHTML;
+
+            // Mini Notifications (Show top 2)
+            const dashNotif = document.getElementById('dash-notifications-container');
+            let notifHTML = '';
+            mockData.notifications.slice(0, 2).forEach(notif => {
+                let colorClass = notif.type === 'danger' ? 'text-danger bg-red-50' : (notif.type === 'success' ? 'text-success bg-green-50' : 'text-primary bg-blue-50');
+                let icon = notif.type === 'danger' ? 'error_outline' : (notif.type === 'success' ? 'check_circle' : 'info');
+                
+                notifHTML += `
+                    <div class="flex items-start gap-3 p-3 rounded-lg border border-gray-50 hover:bg-gray-50 transition">
+                        <div class="p-2 rounded-full ${colorClass}">
+                            <span class="material-icons text-sm">${icon}</span>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-800">${notif.title}</p>
+                            <p class="text-xs text-gray-500">${notif.date}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            dashNotif.innerHTML = notifHTML;
+        }
+
+        function populateDocuments() {
+            const docList = document.getElementById('document-list');
+            let docHTML = '';
+            let completed = 0;
+
+            mockData.documents.forEach(doc => {
+                let badgeClass, iconClass, iconName;
+                
+                if (doc.status === 'Complete') {
+                    badgeClass = 'bg-green-100 text-green-800';
+                    iconClass = 'text-success';
+                    iconName = 'check_circle';
+                    completed++;
+                } else if (doc.status === 'Pending') {
+                    badgeClass = 'bg-yellow-100 text-yellow-800';
+                    iconClass = 'text-warning';
+                    iconName = 'hourglass_empty';
+                } else {
+                    badgeClass = 'bg-red-100 text-red-800';
+                    iconClass = 'text-danger';
+                    iconName = 'error';
+                }
+
+                docHTML += `
+                    <li class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-gray-50 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="material-icons ${iconClass}">${iconName}</span>
+                            <span class="font-medium text-gray-800">${doc.name}</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold ${badgeClass}">${doc.status}</span>
+                            <button class="text-gray-400 hover:text-primary transition" title="Upload/Edit">
+                                <span class="material-icons-outlined">cloud_upload</span>
+                            </button>
+                        </div>
+                    </li>
+                `;
+            });
+            docList.innerHTML = docHTML;
+
+            // Update Progress Bar
+            const percent = Math.round((completed / mockData.documents.length) * 100);
+            setTimeout(() => {
+                document.getElementById('doc-progress-bar').style.width = percent + '%';
+                document.getElementById('doc-progress-text').innerText = percent + '%';
+            }, 300);
+        }
+
+        function populateTracker() {
+            document.getElementById('tracker-current-status').innerText = mockData.visa.status;
+            document.getElementById('tracker-date').innerText = mockData.visa.expectedDate;
+
+            const fullTimeline = document.getElementById('full-timeline-container');
+            let html = '';
+
+            mockData.timeline.forEach((step, index) => {
+                let isPast = index < currentTimelineStepIndex;
+                let isCurrent = index === currentTimelineStepIndex;
+                
+                let borderClass = isPast ? 'border-success' : (isCurrent ? 'border-warning' : 'border-gray-300');
+                let bgClass = isPast ? 'bg-success' : (isCurrent ? 'bg-warning' : 'bg-gray-300');
+                let icon = isPast ? 'done' : (isCurrent ? 'sync' : 'schedule');
+                let textColor = isPast ? 'text-gray-800' : (isCurrent ? 'text-primary font-bold' : 'text-gray-500');
+
+                html += `
+                    <div class="relative mb-10 last:mb-0">
+                        <div class="absolute -left-[22px] top-1 h-10 w-10 rounded-full border-4 border-white ${bgClass} flex items-center justify-center text-white shadow-md z-10 ${isCurrent ? 'animate-pulse' : ''}">
+                            <span class="material-icons text-sm">${icon}</span>
+                        </div>
+                        <div class="pl-8 pt-1">
+                            <h3 class="text-lg ${textColor}">${step}</h3>
+                            <p class="text-sm text-gray-500 mt-1">
+                                ${isPast ? 'Completed' : (isCurrent ? 'In Progress - Awaiting government verification' : 'Pending future action')}
+                            </p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Adjust the grey line to look colored up to the current step
+            // We use a CSS trick: placing a colored absolute div over the border
+            let progressLineHeight = (currentTimelineStepIndex / (mockData.timeline.length - 1)) * 100;
+            html += `<div class="absolute left-[-2px] top-0 w-1 bg-success" style="height: ${progressLineHeight}%; z-index: 0;"></div>`;
+
+            fullTimeline.innerHTML = html;
+        }
+
+        function populateNotifications() {
+            const container = document.getElementById('full-notifications-container');
+            let html = '';
+
+            mockData.notifications.forEach(notif => {
+                let colorClass, bgClass, icon;
+                if(notif.type === 'danger') {
+                    colorClass = 'text-danger'; bgClass = 'bg-red-50 border-red-100'; icon = 'warning';
+                } else if(notif.type === 'success') {
+                    colorClass = 'text-success'; bgClass = 'bg-green-50 border-green-100'; icon = 'check_circle';
+                } else {
+                    colorClass = 'text-primary'; bgClass = 'bg-blue-50 border-blue-100'; icon = 'info';
+                }
+
+                html += `
+                    <div class="flex items-start gap-4 p-4 rounded-xl border ${bgClass} hover:shadow-md transition bg-white">
+                        <div class="p-3 rounded-full ${colorClass} bg-white shadow-sm mt-1">
+                            <span class="material-icons">${icon}</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-start">
+                                <h4 class="font-semibold text-gray-800 text-base">${notif.title}</h4>
+                                <span class="text-xs text-gray-500 font-medium whitespace-nowrap">${notif.date}</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-1">Please review your application portal for more details regarding this update.</p>
+                            ${notif.type === 'danger' ? '<button class="mt-3 text-sm font-medium text-danger hover:underline">Take Action</button>' : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        /**
+         * INTERACTIVE LOGIC
+         * Form submissions and Chatbot Simulation
+         */
+
+        // Eligibility Checker Mock Logic
+        function checkEligibility(e) {
+            e.preventDefault(); // Prevent page reload
+            
+            // Simple mock logic: show result box
+            const resultBox = document.getElementById('eligibility-result');
+            
+            // Reset animation
+            resultBox.classList.remove('hidden', 'page-transition');
+            void resultBox.offsetWidth; // Trigger reflow
+            resultBox.classList.add('page-transition');
+            
+            // Scroll to result
+            setTimeout(() => {
+                resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        // Mock AI Chat Logic
+        const fakeResponses = {
+            "Which LTR Visa should I apply for?": "Based on standard profiles, the 'Work-from-Thailand Professional' or 'Highly Skilled Professional' visa are very popular. I recommend using our Eligibility Checker tool on the sidebar to get a personalized recommendation based on your income and job!",
+            "What documents are required?": "General required documents include your current Passport, a professional CV, your Employment Contract, recent Financial Statements, and valid Health Insurance. Check your personalized list in the 'Documents' tab.",
+            "How long does approval take?": "The Qualification Review usually takes about 20-30 working days once all correct documents are submitted. The entire process from submission to visa issuance generally takes 1 to 2 months.",
+            "Can my family apply?": "Yes! LTR Visa holders can have up to 4 dependents (legal spouse and children under 20 years old). They will receive the same visa validity as the primary applicant."
+        };
+
+        function sendQuestion(questionText) {
+            const chatBox = document.getElementById('chat-box');
+            
+            // 1. Append User Question
+            chatBox.innerHTML += `
+                <div class="flex items-start gap-3 w-5/6 ml-auto justify-end">
+                    <div class="bg-primary p-3 rounded-2xl rounded-tr-none shadow-sm text-white border border-blue-600">
+                        ${questionText}
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 flex-shrink-0 font-bold text-xs">
+                        JD
+                    </div>
+                </div>
+            `;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // 2. Append "Typing..." indicator
+            const typingId = 'typing-' + Date.now();
+            chatBox.innerHTML += `
+                <div id="${typingId}" class="flex items-start gap-3 w-5/6">
+                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white flex-shrink-0">
+                        <span class="material-icons text-sm">smart_toy</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm text-gray-500 border border-gray-100 flex items-center gap-1">
+                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+                    </div>
+                </div>
+            `;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // 3. Replace typing with actual response after 1 second
+            setTimeout(() => {
+                document.getElementById(typingId).remove();
+                chatBox.innerHTML += `
+                    <div class="flex items-start gap-3 w-5/6">
+                        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white flex-shrink-0">
+                            <span class="material-icons text-sm">smart_toy</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm text-gray-700 border border-gray-100">
+                            ${fakeResponses[questionText]}
+                        </div>
+                    </div>
+                `;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
